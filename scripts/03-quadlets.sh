@@ -297,7 +297,7 @@ IP=10.89.7.12
 # do logu spadlo sest "command not found" a jeden "podman pull" se skutecne
 # spustil (nastesti bez argumentu, takze jen zahlasil chybu). V komentarich
 # uvnitr heredocu proto NEPOUZIVEJ zpetne apostrofy ani $.
-Image=ghcr.io/berriai/litellm@sha256:a3715fa7ad8387941ab697259bd2881d68931657247a41984f90fae6d11c62bf
+Image=ghcr.io/berriai/litellm@sha256:7294b90f868c5c38c99b83021c7ba46f9b439e95f8e32964c925c7d2563a03f7
 Network=brain.network
 # ZMENA proti navrhu: publikovano na homelab LAN i Tailscale (bind 0.0.0.0).
 # Chraneno master key / virtual keys.
