@@ -283,6 +283,13 @@ IP=10.89.7.12
 # UPGRADE se ted dela vedome: zmen digest tady, zaloz databazi litellm
 # (Prisma migrace) a nasad.
 #
+# Od 2026-11-27 pred zmenou digestu nejdriv over cosign podpis:
+#     scripts/36-overit-podpis-litellm.sh sha256:NOVY_DIGEST
+# Bez argumentu overi digest, ktery je tady v Image=. Podpis 1.108.19
+# (e95a7389) overen: workflow BerriAI/project-releaser, commit 5f0437ae.
+# Po upgradu uprav i EXTERNI_SLUZBY v kryton/app/main.py (paticka
+# Krytona) - verzi LiteLLM si Kryton sam zjistit neumi.
+#
 # UPGRADE 2026-09-11: 1.95.0 (af806882) -> 1.100.1 (a3715fa7).
 # a3715fa7 je INDEX tagu v1.100.1 a zaroven to, na co ten den ukazovaly
 # pohyblive tagy :main-stable i :latest. Mezi 1.95.0 a 1.100.1 je pet
