@@ -83,7 +83,13 @@ ZNACKA = "---VYSLEDEK-JSON---"
 VNITRNI = '''
 import json, sys, time
 sys.path.insert(0, "/srv")
-from app import config, core
+from app import config, core, db
+
+# Bez poolu padá `kanal_facts()` (a s ním agregační položka) na
+# 'NoneType' object has no attribute 'connection' — sada pak hlásí CHYBU,
+# kterou web nemá. Zjištěno 2026-11-27. `open_pool()` neposílá DDL;
+# starší obraz Krytona ji nemá, tam se sáhne po `init()` (idempotentní DDL).
+(getattr(db, "open_pool", None) or db.init)()
 
 POLOZKY = json.loads(%(sada)r)
 try:

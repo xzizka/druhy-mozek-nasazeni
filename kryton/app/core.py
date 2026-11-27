@@ -214,8 +214,14 @@ def corpus_facts() -> str:
     # Hlavička je schválně čitelná věta, ne interní nadpis verzálkami:
     # model ji cituje doslova a uživateli se pak v odpovědi objeví
     # „Podle FAKTA O KORPUSU…", což vypadá jako uniklá vnitřnost.
+    #
+    # „dokumentů v poznámkách celkem" je schválně doslova ve slovech, kterými
+    # se uživatel ptá. 2026-11-27: na „Kolik mám v poznámkách celkem
+    # dokumentů?" model odpověděl 112 místo 783 — sečetl řádky z
+    # `kanal_facts()`, protože „zápisy poznámek" zněly blíž otázce než
+    # holé „dokumentů celkem".
     return ("Ověřená čísla o korpusu (přímo z databáze):\n"
-            "- dokumentů celkem: %s\n"
+            "- dokumentů v poznámkách celkem (všechny soubory v indexu): %s\n"
             "- dokumentů podle jazyka: %s\n"
             "- textových úseků (chunků) celkem: %s\n"
             % (s.get("documents", "?"), parts or "neznámé", s.get("chunks", "?")))
@@ -248,9 +254,17 @@ def kanal_facts() -> str:
             s["prvni"].date().isoformat() if s["prvni"] else "?",
             s["posledni"].date().isoformat() if s["posledni"] else "?")
         for s in stats)
-    return ("Ověřená čísla o zápisech poznámek podle kanálu (přímo z "
-            "databáze, sleduje se od 2026-08-31 — starší 'web' je výchozí "
-            "hodnota migrace, ne ověřený původ):\n%s\n" % radky)
+    # Druhá věta hlavičky je oprava z 2026-11-27: bez ní model na otázku
+    # „kolik mám v poznámkách dokumentů" sečetl tyhle řádky (25 + 86 + 1 =
+    # 112) místo čísla z `corpus_facts()` (783). Zápis je jeden příspěvek
+    # přes Kryton, ne dokument — deník dne jich v jednom souboru nese víc
+    # a většina korpusu vznikla úplně jinak (nahrané soubory, starší deník).
+    return ("Ověřená čísla o zápisech pořízených přes Kryton podle kanálu "
+            "(přímo z databáze, sleduje se od 2026-08-31 — starší 'web' je "
+            "výchozí hodnota migrace, ne ověřený původ). Zápis je jeden "
+            "příspěvek, NE dokument: tahle čísla nejsou počet dokumentů "
+            "v poznámkách a nesčítej je za něj — ten je v číslech o korpusu."
+            "\n%s\n" % radky)
 
 
 # ---------------------------------------------------------------------------
@@ -919,6 +933,16 @@ def answer(query: str, hits: list[dict], prior: list[dict] | None = None,
         kf = kanal_facts()
         if kf:
             extra = (extra + "\n" if extra else "") + kf
+        # 2026-11-27: čísla o korpusu jsou u agregačního dotazu stejně
+        # ověřený podklad jako fakta o kanálech, takže se do rozhodnutí
+        # o odmítnutí počítají taky. Do té doby „kolik mám dokumentů" prošlo
+        # prahem JEN díky tomu, že `kanal_facts()` náhodou nebylo prázdné —
+        # bez DB poolu (zlatá sada přes `podman exec`) nebo s prázdným
+        # `inbox` se odpověď, která v číslech o korpusu ležela, odmítla
+        # dřív, než se model vůbec zavolal.
+        agreg_fakta = corpus_facts()
+    else:
+        agreg_fakta = ""
 
     # P15: deník jako celek. MUSÍ to být TADY, ne v callerech — `extra` se
     # dodnes plní jen v `main.py`, takže Telegram a MCP z P1b nikdy nic
@@ -959,13 +983,13 @@ def answer(query: str, hits: list[dict], prior: list[dict] | None = None,
             log.info("denikova cesta: %s az %s (%d dnu), %d znaku do promptu",
                      od.isoformat(), do.isoformat(), denik_dnu, len(blok))
 
-    if not ctx and not extra:
+    if not ctx and not extra and not agreg_fakta:
         return Odpoved("V poznámkách jsem k tomu nic nenašel.", "", 0,
                        _stopa(kandidatu, 0, nejlepsi, True, False))
 
     msgs = [{"role": "system", "content": SYSTEM}]
     msgs += history_messages(prior)
-    facts = corpus_facts()
+    facts = agreg_fakta or corpus_facts()
     uryvky = f"Úryvky z poznámek:\n\n{ctx}\n\n" if ctx else ""
     # Výhrada patří do UŽIVATELSKÉ zprávy, ne do SYSTEM: system prompt je
     # pro všechny dotazy stejný a tahle instrukce platí jen pro tenhle jeden.

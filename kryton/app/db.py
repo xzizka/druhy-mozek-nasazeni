@@ -165,11 +165,22 @@ CREATE INDEX IF NOT EXISTS inbox_kanal_ix ON inbox (kanal, created_at);
 """
 
 
-def init() -> None:
+def open_pool() -> None:
+    """Jen otevře pool, BEZ DDL ze `SCHEMA`.
+
+    Pro skripty, které běží přes `podman exec` vedle živého Krytona
+    (`32-zlata-sada.py`) a schéma měnit nemají. Bez poolu tam
+    `kanal_facts()` padalo na `'NoneType' object has no attribute
+    'connection'` a sada měřila jinou odpovědní cestu, než jakou má web.
+    """
     global _pool
     if _pool is None:
         _pool = ConnectionPool(config.DATABASE_URL, min_size=1, max_size=4,
                                kwargs={"autocommit": True}, open=True)
+
+
+def init() -> None:
+    open_pool()
     with _pool.connection() as conn:
         conn.execute(SCHEMA)
 
