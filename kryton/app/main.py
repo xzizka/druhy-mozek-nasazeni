@@ -95,7 +95,7 @@ tr.sum td,tr.sum th{border-top:2px solid #8886;border-bottom:none;font-weight:60
  font-size:.72rem;opacity:.65;line-height:1.4">
 Komponenty: Kryton 1.0 · FastAPI 0.159.1 · FastMCP 3.4.9 · Uvicorn 0.54.0 ·
 psycopg 3.3.6 · httpx 0.28.1 · Jinja2 3.1.6 · python-multipart 0.0.32 ·
-boto3 1.43.117 · pypdf 6.21.2 · gkeepapi 0.17.1 · LiteLLM 1.106.2 ·
+boto3 1.43.117 · pypdf 6.21.2 · gkeepapi 0.17.1 · LiteLLM 1.108.19 LTS ·
 PostgreSQL 17 (pgvector) · Python 3.13
 </footer>
 </body></html>"""

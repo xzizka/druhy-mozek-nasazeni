@@ -291,13 +291,40 @@ IP=10.89.7.12
 # odolnejsi entrypoint migraci (1.97.0, 1.99.0) a volitelny
 # USE_V2_MIGRATION_RESOLVER (1.99.0, ponechano vypnute).
 #
+# UPGRADE 2026-10-22: 1.100.1 (a3715fa7) -> 1.106.2 (7294b90f).
+# Nasazeno bez zaznamu v gitu - doplneno zpetne 2026-11-27 podle stavu
+# brainu (posledni migrace 20261009000000_add_credential_display_name).
+#
+# UPGRADE 2026-11-27: 1.106.2 (7294b90f) -> 1.108.19 LTS (e95a7389).
+# e95a7389 je INDEX tagu v1.108.19 a zaroven to, na co ten den ukazoval
+# pohyblivy tag :lts. Proc LTS rada 1.108 a ne Latest 1.111.0: 1.111.0
+# byla dva dny stara bez jedine opravne verze, do LTS se opravy
+# backportuji. 1.106.2 melo ctyri bezpecnostni hlaseni; LTS kryje
+# vsechna, ktera se nas tykaji (GHSA-2rwg-2wh4-7c4f high, GHSA-4xm2-x5g5-wc8q,
+# GHSA-wpm4-hgr2-xjwr). Jedine hlaseni opravene az v 1.111.0
+# (GHSA-w5h5-479w-p5hx) je o prihlaseni pres JWT/SSO, ktere nepouzivame.
+# Prisma migrace: 7, vsechny aditivni (4 nove tabulky, 3x ADD COLUMN
+# IF NOT EXISTS), zadne prepisovani radku. Overeno nasucho proti klonu
+# zive DB: 1 s, spicka pameti 956 MiB.
+#
+# DVE ZMENY CHOVANI od 1.108, obe overene:
+# - enforce_fallback_model_access je ZAPNUTE ve vychozim stavu: router
+#   kontroluje, jestli klic smi volat i CIL fallbacku. Nase klice to
+#   splnuji (kryton smi vsech pet aliasu, retrieval-service cheap
+#   i cheap-fallback, n8n jen workhorse bez fallbacku). Kdo prida alias
+#   nebo fallback, musi ho pridat i do models u klicu, jinak fallback
+#   tise neprojde - stejna past jako v litellm-config.yaml.
+# - Parametr mock_testing_fallbacks v requestu je vypnuty (HTTP 400),
+#   dokud se v general_settings nezapne
+#   dangerously_allow_mock_testing_request_params. Nic v repu ho nepouziva.
+#
 # POZOR PRI EDITACI TOHOHLE BLOKU: heredoc nize je NEUVOZENY, takze shell
 # v nem interpretuje $ i zpetne apostrofy. Pri prvnim zapisu tohohle
 # komentare se zpetne apostrofy kolem jmen tagu vyhodnotily jako prikazy —
 # do logu spadlo sest "command not found" a jeden "podman pull" se skutecne
 # spustil (nastesti bez argumentu, takze jen zahlasil chybu). V komentarich
 # uvnitr heredocu proto NEPOUZIVEJ zpetne apostrofy ani $.
-Image=ghcr.io/berriai/litellm@sha256:7294b90f868c5c38c99b83021c7ba46f9b439e95f8e32964c925c7d2563a03f7
+Image=ghcr.io/berriai/litellm@sha256:e95a73890ce7f787046734fbfbed022e39d13bbd6102158a074a3c690d90d07b
 Network=brain.network
 # ZMENA proti navrhu: publikovano na homelab LAN i Tailscale (bind 0.0.0.0).
 # Chraneno master key / virtual keys.
