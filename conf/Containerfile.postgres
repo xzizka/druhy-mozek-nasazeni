@@ -7,8 +7,18 @@
 # reprodukovatelný a slovník je součást schématu, ne konfigurace.
 #
 # build:  podman build -t localhost/postgres-cs:17 -f Containerfile.postgres .
+#
+# PIN 2026-11-27: pgvector verze A DISTRIBUCE, ne pohyblivé "pg17".
+# Tag "pg17" ten den ukazoval na 0.8.7-pg17-bookworm, ale upstream vydává
+# i -trixie variantu a výchozí distribuce se jednou přepne. Debian 13 nese
+# jiné ICU (kryton, retrieval: datlocprovider=i, collation 153.120.42)
+# i glibc (litellm: 2.36) — tichá výměna distribuce při přestavbě by
+# změnila verzi collation pod hotovými indexy (REINDEX, varování
+# "collation version mismatch"). Distribuce se proto mění jen vědomě.
+# Minor verzi PostgreSQL tag nefixuje: přestavba vezme poslední 17.x,
+# což je u bezpečnostních oprav žádoucí.
 # =====================================================================
-FROM docker.io/pgvector/pgvector:pg17
+FROM docker.io/pgvector/pgvector:0.8.7-pg17-bookworm
 
 # hunspell-cs je na Debianu v UTF-8, takže stačí kopie bez iconv.
 # Postgres vyžaduje přípony .dict a .affix a kódování shodné s databází.

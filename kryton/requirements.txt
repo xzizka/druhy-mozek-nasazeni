@@ -1,10 +1,10 @@
-fastapi==0.159.1
+fastapi==0.165.0
 uvicorn[standard]==0.54.0
-psycopg[binary,pool]==3.3.6
+psycopg[binary,pool]==3.3.9
 httpx==0.28.1
 jinja2==3.1.6
-python-multipart==0.0.32
-boto3==1.43.117
-pypdf==6.21.2
-fastmcp==3.4.9
+python-multipart==0.0.34
+boto3==1.44.12
+pypdf==7.2.0
+fastmcp==3.4.11
 gkeepapi==0.17.1

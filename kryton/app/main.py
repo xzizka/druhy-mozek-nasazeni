@@ -93,12 +93,40 @@ tr.sum td,tr.sum th{border-top:2px solid #8886;border-bottom:none;font-weight:60
 {{ body }}
 <footer style="margin-top:2rem;padding-top:.8rem;border-top:1px solid #8883;
  font-size:.72rem;opacity:.65;line-height:1.4">
-Komponenty: Kryton 1.0 · FastAPI 0.159.1 · FastMCP 3.4.9 · Uvicorn 0.54.0 ·
-psycopg 3.3.6 · httpx 0.28.1 · Jinja2 3.1.6 · python-multipart 0.0.32 ·
-boto3 1.43.117 · pypdf 6.21.2 · gkeepapi 0.17.1 · LiteLLM 1.108.19 LTS ·
-PostgreSQL 17 (pgvector) · Python 3.13
+Komponenty: {{ verze }}
 </footer>
 </body></html>"""
+
+
+# Verze v patičce. Do 2026-11-27 byly vypsané ručně v šabloně a po
+# upgradu LiteLLM ukazovaly 1.106.2, i když běželo 1.108.19 — ruční
+# seznam zastará při každém upgradu. Python balíky se proto čtou
+# z obrazu, ve kterém Kryton skutečně běží.
+#
+# EXTERNI_SLUZBY jsou jiné kontejnery, které se odsud spolehlivě zjistit
+# nedají (/health/readiness LiteLLM verzi nevrací). Při upgradu LiteLLM
+# nebo Postgresu je uprav ručně — 03-quadlets.sh na to odkazuje.
+EXTERNI_SLUZBY = "LiteLLM 1.108.19 LTS · PostgreSQL 17.12 (pgvector 0.8.7)"
+_BALIKY = (("FastAPI", "fastapi"), ("FastMCP", "fastmcp"), ("Uvicorn", "uvicorn"),
+           ("psycopg", "psycopg"), ("httpx", "httpx"), ("Jinja2", "jinja2"),
+           ("python-multipart", "python-multipart"), ("boto3", "boto3"),
+           ("pypdf", "pypdf"), ("gkeepapi", "gkeepapi"))
+
+
+def _verze_komponent() -> str:
+    import platform
+    from importlib.metadata import PackageNotFoundError, version
+    casti = ["Kryton 1.0"]
+    for jmeno, balik in _BALIKY:
+        try:
+            casti.append("%s %s" % (jmeno, version(balik)))
+        except PackageNotFoundError:
+            casti.append("%s ?" % jmeno)
+    casti += [EXTERNI_SLUZBY, "Python " + platform.python_version()]
+    return " · ".join(casti)
+
+
+VERZE = _verze_komponent()
 
 
 def page(title: str, body_html: str) -> HTMLResponse:
@@ -108,7 +136,8 @@ def page(title: str, body_html: str) -> HTMLResponse:
     # stránky objeví její zdroják — `<h1>Nadpis</h1>` jako viditelný text.
     # Bezpečné to je právě proto, že vnitřní render escapuje všechna
     # dosazovaná data; značky pocházejí výhradně ze šablon v tomhle souboru.
-    return HTMLResponse(env.from_string(BASE).render(t=title, body=Markup(body_html)))
+    return HTMLResponse(env.from_string(BASE).render(t=title, body=Markup(body_html),
+                                                     verze=VERZE))
 
 
 def render(tpl: str, **kw) -> str:
