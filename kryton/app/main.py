@@ -106,7 +106,7 @@ Komponenty: {{ verze }}
 # EXTERNI_SLUZBY jsou jiné kontejnery, které se odsud spolehlivě zjistit
 # nedají (/health/readiness LiteLLM verzi nevrací). Při upgradu LiteLLM
 # nebo Postgresu je uprav ručně — 03-quadlets.sh na to odkazuje.
-EXTERNI_SLUZBY = "LiteLLM 1.108.19 LTS · PostgreSQL 17.12 (pgvector 0.8.7)"
+EXTERNI_SLUZBY = "LiteLLM 1.108.34 LTS · PostgreSQL 17.12 (pgvector 1.0.0)"
 _BALIKY = (("FastAPI", "fastapi"), ("FastMCP", "fastmcp"), ("Uvicorn", "uvicorn"),
            ("psycopg", "psycopg"), ("httpx", "httpx"), ("Jinja2", "jinja2"),
            ("python-multipart", "python-multipart"), ("boto3", "boto3"),

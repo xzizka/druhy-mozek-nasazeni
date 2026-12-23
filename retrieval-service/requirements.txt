@@ -1,4 +1,4 @@
-fastapi==0.165.0
-uvicorn[standard]==0.54.0
-psycopg[binary,pool]==3.3.9
-httpx==0.28.1
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+psycopg[binary,pool]==3.3.10
+httpx==0.29.0

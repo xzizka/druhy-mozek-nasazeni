@@ -325,13 +325,18 @@ IP=10.89.7.12
 #   dokud se v general_settings nezapne
 #   dangerously_allow_mock_testing_request_params. Nic v repu ho nepouziva.
 #
+# UPGRADE 2026-12-23: 1.108.19 LTS (e95a7389) -> 1.108.34 LTS (426fd8b6).
+# 426fd8b6 je INDEX tagu v1.108.34 a zaroven to, na co ukazuje :lts.
+# Cosign podpis overen pomoci scripts/36-overit-podpis-litellm.sh
+# (workflow BerriAI/project-releaser). V patičce Krytona uprav EXTERNI_SLUZBY.
+#
 # POZOR PRI EDITACI TOHOHLE BLOKU: heredoc nize je NEUVOZENY, takze shell
 # v nem interpretuje $ i zpetne apostrofy. Pri prvnim zapisu tohohle
 # komentare se zpetne apostrofy kolem jmen tagu vyhodnotily jako prikazy —
 # do logu spadlo sest "command not found" a jeden "podman pull" se skutecne
 # spustil (nastesti bez argumentu, takze jen zahlasil chybu). V komentarich
 # uvnitr heredocu proto NEPOUZIVEJ zpetne apostrofy ani $.
-Image=ghcr.io/berriai/litellm@sha256:e95a73890ce7f787046734fbfbed022e39d13bbd6102158a074a3c690d90d07b
+Image=ghcr.io/berriai/litellm@sha256:426fd8b6f3990c1d6a217e0a4f69380976dd4616d46618a39b901ceca8ae9abe
 Network=brain.network
 # ZMENA proti navrhu: publikovano na homelab LAN i Tailscale (bind 0.0.0.0).
 # Chraneno master key / virtual keys.
